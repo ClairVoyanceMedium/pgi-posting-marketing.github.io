@@ -1050,7 +1050,7 @@ const SK={workerUrl:STORAGE_PREFIX+'worker_url',refLibrary:STORAGE_PREFIX+'refer
 const SK_CLOUD_KEYS=['pgi_gmb_url','pgi_gmb_name','pgi_gmb2_url','pgi_gmb2_name','pgi_gmb3_url','pgi_gmb3_name','pgi_gmb4_url','pgi_gmb4_name','pgi_gmb5_url','pgi_gmb5_name','pgi_gmb6_url','pgi_gmb6_name','pgi_gmb7_url','pgi_gmb7_name','pgi_gmb8_url','pgi_gmb8_name','pgi_gmb9_url','pgi_gmb9_name','pgi_gmb10_url','pgi_gmb10_name','pgi_gmb11_url','pgi_gmb11_name','pgi_gmb12_url','pgi_gmb12_name','pgi_gmb13_url','pgi_gmb13_name','pgi_util1_url','pgi_util1_name','pgi_util2_url','pgi_util2_name','pgi_util3_url','pgi_util3_name','pgi_util4_url','pgi_util4_name','pgi_util5_url','pgi_util5_name','pgi_util6_url','pgi_util6_name','pgi_util7_url','pgi_util7_name','pgi_util8_url','pgi_util8_name','pgi_util9_url','pgi_util9_name','pgi_util10_url','pgi_util10_name','pgi_util11_url','pgi_util11_name','pgi_util12_url','pgi_util12_name','pgi_util13_url','pgi_util13_name','pgi_util14_url','pgi_util14_name','pgi_forum_doc_url','pgi_forum_doc_name','pgi_forum_settings','pgi_gads_toggle_id']; 
 const ADMIN_TOKEN='pgi_direct_access_2024'; 
 let WORKER_URL=localStorage.getItem(SK.workerUrl)||'';
-let AUDIOTEL_PASSWORD='';
+let AUDIOTEL_SESSION='';
 let currentPage='dashboard'; 
 let _notifTimer; 
 let calYear,calMonth,calPosts=[]; 
@@ -1231,7 +1231,7 @@ async function api(path,method='GET',body=null,extraHeaders={}){
   if(!base)throw new Error('Worker URL non configuré.'); 
   const audiotelScope=path.startsWith('/audiotel/')||path.startsWith('/api/combined/')||path==='/api/cron/run';
   const opts={method,headers:{'Content-Type':'application/json','X-Admin-Token':ADMIN_TOKEN,...extraHeaders}};
-  if(audiotelScope&&AUDIOTEL_PASSWORD&&base.startsWith('https://'))opts.headers.Authorization='Bearer '+AUDIOTEL_PASSWORD;
+  if(audiotelScope&&AUDIOTEL_SESSION&&base.startsWith('https://'))opts.headers.Authorization='Bearer '+AUDIOTEL_SESSION;
   if(body)opts.body=JSON.stringify(body); 
   let response; 
   try{response=await fetch(base+path,opts)}catch{throw new Error('Impossible de joindre le Worker.')} 
@@ -1254,7 +1254,7 @@ function nav(name){currentPage=name;try{localStorage.setItem('pgi_last_page',nam
 function refreshCurrent(){if(currentPage==='dashboard')loadStats();if(currentPage==='connections')loadConnectionStatuses();if(currentPage==='platforms')loadPlatStatus();if(currentPage==='queue')loadQueue();if(currentPage==='history')loadHistory();if(currentPage==='myposts')loadMyPosts();if(currentPage==='automation')loadAutomations();if(currentPage==='ai')loadAiConfig();if(currentPage==='email')loadEmailConfig();if(currentPage==='logs')loadLogs();if(currentPage==='calendar')initCalendar();if(currentPage==='links')buildLinksTable();if(currentPage==='references')renderReferenceLibrary();if(currentPage==='notes')renderNotes();if(currentPage==='forums'){buildForumsChecklist();restoreForumResults();}if(currentPage==='horaires')renderHoraires();if(currentPage==='forumhistory')loadForumHistory();if(currentPage==='clicks')loadClickStats();if(currentPage==='ebay')initEbayPage();if(currentPage==='googleads')initGoogleAdsPage();if(currentPage==='microsoftads')initMicrosoftAdsPage();if(currentPage==='metaads')initMetaAdsPage();if(currentPage==='sms')initSmsPage();} 
 
 /* ──── WORKER ──── */ 
-function saveWorkerUrl(){const v=document.getElementById('worker-url-inp').value.trim();if(!v)return notify('Entrez une URL Worker valide.','err');if(v!==WORKER_URL)AUDIOTEL_PASSWORD='';WORKER_URL=v;localStorage.setItem(SK.workerUrl,v);updateWorkerStatus();notify('URL Worker sauvegardée. Récupération de vos réglages...','ok');syncSettingsFromCloud().then(()=>{applyAllPersonalLinks();refreshCurrent();notify('Réglages et liens synchronisés depuis le cloud.','ok');});refreshCurrent()}
+function saveWorkerUrl(){const v=document.getElementById('worker-url-inp').value.trim();if(!v)return notify('Entrez une URL Worker valide.','err');if(v!==WORKER_URL)AUDIOTEL_SESSION='';WORKER_URL=v;localStorage.setItem(SK.workerUrl,v);updateWorkerStatus();notify('URL Worker sauvegardée. Récupération de vos réglages...','ok');syncSettingsFromCloud().then(()=>{applyAllPersonalLinks();refreshCurrent();notify('Réglages et liens synchronisés depuis le cloud.','ok');});refreshCurrent()}
 function updateWorkerStatus(){const dot=document.getElementById('ws-dot');const txt=document.getElementById('ws-txt');if(WORKER_URL){dot.className='dot dot-green';try{txt.textContent=new URL(WORKER_URL).hostname}catch{txt.textContent='Worker configuré'}}else{dot.className='dot dot-orange';txt.textContent='Non configuré'}} 
 function setDefaultDate(){const d=new Date();d.setHours(d.getHours()+1);document.getElementById('c-date').value=d.toISOString().slice(0,16)} 
 
@@ -3119,7 +3119,7 @@ async function loadAudiotelConnections(){
  const el=document.createElement('div');
  el.id='pgi-audiotel-connections';
  el.className='card pgi-app-card';
- el.innerHTML='<div class="card-title" style="color:#FFB380">Audiotel Premium Pro • Connexions indépendantes</div><div class="text-sm text-muted" id="pgi-app-linkedin-help">Les publications utilisent le compte autorisé pour Audiotel Premium Pro.</div><div id="pgi-app-conn-status" class="mt8">Vérification...</div><form id="pgi-app-unlock" class="flex gap8 flex-wrap mt8" style="display:none" onsubmit="unlockAudiotel(event)"><label for="pgi-app-password" class="text-sm">Mot de passe administrateur Audiotel</label><input id="pgi-app-password" type="password" class="finput" autocomplete="current-password" required><button type="submit" class="btn btn-neon btn-sm">Déverrouiller Audiotel</button></form><div id="pgi-app-conn-actions" class="flex gap8 flex-wrap mt8" style="display:none"><button class="btn btn-neon btn-sm" id="pgi-app-linkedin-connect" onclick="connectAudiotelLinkedin()">Connecter LinkedIn Audiotel</button><button class="btn btn-ghost btn-sm" onclick="loadAudiotelConnections()">Actualiser</button><button class="btn btn-red btn-sm" onclick="disconnectAudiotelLinkedin()">Déconnecter LinkedIn Audiotel</button></div>';
+ el.innerHTML='<div class="card-title" style="color:#FFB380">Audiotel Premium Pro • Connexions indépendantes</div><div class="text-sm text-muted" id="pgi-app-linkedin-help">Les publications utilisent le compte autorisé pour Audiotel Premium Pro.</div><div id="pgi-app-conn-status" class="mt8">Vérification...</div><div id="pgi-app-unlock" class="flex gap8 flex-wrap mt8" style="display:none"><button type="button" class="btn btn-neon btn-sm" onclick="unlockAudiotel()">Déverrouiller Audiotel</button></div><div id="pgi-app-conn-actions" class="flex gap8 flex-wrap mt8" style="display:none"><button class="btn btn-neon btn-sm" id="pgi-app-linkedin-connect" onclick="connectAudiotelLinkedin()">Connecter LinkedIn Audiotel</button><button class="btn btn-ghost btn-sm" onclick="loadAudiotelConnections()">Actualiser</button><button class="btn btn-red btn-sm" onclick="disconnectAudiotelLinkedin()">Déconnecter LinkedIn Audiotel</button></div>';
  list.prepend(el);
  const status=el.querySelector('#pgi-app-conn-status');
  try{
@@ -3138,19 +3138,31 @@ async function loadAudiotelConnections(){
  }catch(e){
    status.textContent=e.message;
    if(e.status===401){
-     AUDIOTEL_PASSWORD='';
+     AUDIOTEL_SESSION='';
      el.querySelector('#pgi-app-unlock').style.removeProperty('display');
    }
  }
 }
 
-function unlockAudiotel(event){
- event.preventDefault();
- const input=document.getElementById('pgi-app-password');
- if(!workerBase().startsWith('https://'))return notify('Configurez l’URL HTTPS du Worker.','err');
- AUDIOTEL_PASSWORD=input.value;
- input.value='';
- loadAudiotelConnections();
+function unlockAudiotel(){
+ const base=workerBase();
+ if(!base.startsWith('https://'))return notify('Configurez l’URL HTTPS du Worker.','err');
+ const origin=new URL(base).origin;
+ const popup=window.open(base+'/audiotel/access','pgi_audiotel_access','width=540,height=590');
+ if(!popup)return notify('Autorisez l’ouverture de la fenêtre Audiotel.','err');
+ function cleanup(){
+   window.removeEventListener('message',onAccess);
+   clearInterval(timer);
+ }
+ function onAccess(event){
+   if(event.origin!==origin||event.source!==popup||event.data?.type!=='pgi-audiotel-access'||!/^[0-9a-f]{64}$/.test(event.data.session||''))return;
+   AUDIOTEL_SESSION=event.data.session;
+   cleanup();
+   popup.close();
+   loadAudiotelConnections();
+ }
+ window.addEventListener('message',onAccess);
+ const timer=setInterval(()=>{if(popup.closed)cleanup();},750);
 }
 
 async function connectAudiotelLinkedin(){
