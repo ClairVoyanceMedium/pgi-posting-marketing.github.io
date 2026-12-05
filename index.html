@@ -1061,7 +1061,7 @@ const audiotelTabEvents=typeof BroadcastChannel==='function'?new BroadcastChanne
 audiotelTabEvents?.addEventListener('message',event=>{
   if(event.data!=='signed-out')return;
   setAudiotelSession('');
-  if(currentPage==='connections'||currentPage==='automation')refreshCurrent();
+  if(['connections','dashboard','history','queue','calendar','automation'].includes(currentPage))refreshCurrent();
 });
 
 function readAudiotelSession(){
@@ -1276,8 +1276,10 @@ async function api(path,method='GET',body=null,extraHeaders={}){
   if(body?.brand){const {brand,...rest}=body;body=rest;}
   const base=(WORKER_URL||'').replace(/\/$/,''); 
   if(!base)throw new Error('Worker URL non configuré.'); 
-  const audiotelScope=path.startsWith('/audiotel/')||path.startsWith('/api/combined/')||path==='/api/cron/run';
+  const combinedRead=method==='GET'&&path.startsWith('/api/combined/');
+  const audiotelScope=path.startsWith('/audiotel/')||combinedRead||path==='/api/cron/run';
   const opts={method,headers:{'Content-Type':'application/json','X-Admin-Token':ADMIN_TOKEN,...extraHeaders}};
+  if(combinedRead)opts.cache='no-store';
   let audiotelToken='';
   if(audiotelScope){
     try{audiotelToken=await resolveAudiotelSession(base);}
@@ -1289,18 +1291,27 @@ async function api(path,method='GET',body=null,extraHeaders={}){
     try{return await fetch(base+path,opts);}
     catch{throw new Error('Impossible de joindre le Worker.');}
   };
+  const readResponse=async response=>{
+    try{return await response.json();}
+    catch{throw new Error('Réponse Worker invalide HTTP '+response.status);}
+  };
   let response=await callWorker();
-  if(response.status===401&&path.startsWith('/audiotel/')&&audiotelToken){
+  let data=await readResponse(response);
+  const audiotelDenied=(response.status===401&&path.startsWith('/audiotel/'))||(combinedRead&&data.audiotelIncluded===false);
+  if(audiotelDenied&&audiotelToken){
     if(audiotelToken===getAudiotelSession(base))setAudiotelSession('');
-    const restored=await resolveAudiotelSession(base);
+    const restored=await resolveAudiotelSession(base).catch(error=>{
+      if(!combinedRead)throw error;
+      return '';
+    });
     if(restored){
       audiotelToken=restored;
       opts.headers.Authorization='Bearer '+restored;
       response=await callWorker();
+      data=await readResponse(response);
+      if(combinedRead&&data.audiotelIncluded===false&&restored===getAudiotelSession(base))setAudiotelSession('');
     }
   }
-  let data; 
-  try{data=await response.json()}catch{throw new Error('Réponse Worker invalide HTTP '+response.status)} 
   if(!response.ok){
     if(response.status===401&&path.startsWith('/audiotel/')&&audiotelToken&&audiotelToken===getAudiotelSession(base))setAudiotelSession('');
     const error=new Error(data.error||'Erreur HTTP '+response.status);
@@ -1649,10 +1660,38 @@ async function disconnectConn(key){
 
 async function testConn(key){try{const d=await api('/api/platforms/'+key+'/test');notify(d.message||'Test terminé',d.success?'ok':'err')}catch(e){notify(e.message,'err')}} 
 
+function publicationTitle(post){
+  if(!pgiIsAudiotel(post))return post.description||'';
+  return post.content?.editorial?.topic||post.content?.platforms?.linkedin?.text?.split(/\r?\n/)[0]||post.description||'';
+}
+
+function audiotelHistoryAccessNotice(data){
+  if(data.audiotelIncluded!==false||workerBase()!==AUDIOTEL_ACCESS_ORIGIN)return '';
+  return '<div class="text-muted text-sm" style="padding:8px 0">Déverrouillez Audiotel pour afficher ses publications. <button type="button" class="btn btn-ghost btn-sm" onclick="unlockAudiotel()">Déverrouiller Audiotel</button></div>';
+}
+
+function renderRecentPublication(post){
+  const title=publicationTitle(post);
+  const platforms=(post.platforms||[]).map(key=>PLATFORMS[key]?.name||key).join(', ');
+  const date=new Date(post.publishedAt||post.createdAt||Date.now()).toLocaleDateString('fr-FR');
+  return `<div style="padding:9px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px">
+    <div><div style="font-size:13px;font-weight:500">${pgiBrandLabel(post)}${escapeHtml(title.slice(0,90))}${title.length>90?'…':''}</div>
+    <div class="text-sm text-muted">${escapeHtml(platforms)} • ${date}</div>
+    ${post.imageDescription?`<div class="text-sm text-neon" style="font-size:10px">🖼 ${escapeHtml(post.imageDescription.slice(0,50))}</div>`:''}</div>
+    <span class="badge ${statusBadge(post.status)}">${statusLabel(post.status)}</span></div>`;
+}
+
 /* ──── STATS ──── */ 
 async function loadStats(){ 
   try{ 
-    const[statsData,postsData]=await Promise.all([api('/api/stats'),api('/api/posts?limit=8')]); 
+    const recent=document.getElementById('dash-recent');
+    const postsRequest=api('/api/combined/posts?limit=8').then(data=>{
+      const posts=data.posts||[];
+      recent.innerHTML=audiotelHistoryAccessNotice(data)+(posts.length?posts.map(renderRecentPublication).join(''):'<div class="text-muted text-sm">Aucune publication</div>');
+    }).catch(error=>{
+      recent.textContent=error.message;
+    });
+    const [statsData]=await Promise.all([api('/api/stats'),postsRequest]);
     const stats=statsData.stats||{}; 
     document.getElementById('s-total').textContent=stats.total??0; 
     document.getElementById('s-pub').textContent=stats.published??0; 
@@ -1663,8 +1702,6 @@ async function loadStats(){
     if(stats.byPlatform&&Object.keys(stats.byPlatform).length){ 
       pse.innerHTML=Object.entries(stats.byPlatform).sort((a,b)=>b[1]-a[1]).map(([k,c])=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)"><span>${PLATFORMS[k]?.icon||''} ${PLATFORMS[k]?.name||k}</span><span class="badge b-blue">${c}</span></div>`).join(''); 
     }else pse.innerHTML='<div class="text-muted text-sm">Aucune publication encore</div>'; 
-    const posts=postsData.posts||[]; 
-    document.getElementById('dash-recent').innerHTML=posts.length?posts.map(p=>`<div style="padding:9px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-size:13px;font-weight:500">${escapeHtml((p.description||'').slice(0,60))}${p.description?.length>60?'…':''}</div><div class="text-sm text-muted">${(p.platforms||[]).map(k=>PLATFORMS[k]?.name||k).join(', ')} • ${new Date(p.createdAt||Date.now()).toLocaleDateString('fr-FR')}</div>${p.imageDescription?`<div class="text-sm text-neon" style="font-size:10px">🖼 ${escapeHtml(p.imageDescription.slice(0,50))}</div>`:''}</div><span class="badge ${statusBadge(p.status)}">${statusLabel(p.status)}</span></div>`).join(''):'<div class="text-muted text-sm">Aucune publication</div>'; 
   }catch(e){console.warn(e.message)} 
 } 
 
@@ -1725,8 +1762,10 @@ async function loadHistory(){
   const tbody=document.getElementById('hist-tbody'); 
   try{ 
     const data=await api('/api/combined/posts?limit=200'); 
-    const posts=data.posts||[]; 
-    tbody.innerHTML=posts.length?posts.map(p=>`<tr class="${pgiBrandClass(p)}"><td class="td-mono">${escapeHtml(p.id)}</td><td class="td-clamp">${pgiBrandLabel(p)}${escapeHtml(p.description||'')}</td><td>${(p.platforms||[]).map(k=>`<span class="badge b-blue" style="margin:1px">${PLATFORMS[k]?.icon||''} ${k}</span>`).join('')}</td><td><span class="badge ${statusBadge(p.status)}">${statusLabel(p.status)}</span></td><td class="text-muted text-sm">${new Date(p.createdAt||Date.now()).toLocaleString('fr-FR')}</td><td><button class="btn btn-ghost btn-sm" onclick="viewPost('${p.id}')">Voir</button><button class="btn btn-red btn-sm" onclick="deletePost('${p.id}');loadHistory()">Supprimer</button></td></tr>`).join(''):'<tr><td colspan="6" class="text-muted text-sm" style="padding:18px">Aucune publication</td></tr>'; 
+    const posts=data.posts||[];
+    const notice=audiotelHistoryAccessNotice(data);
+    const rows=posts.length?posts.map(p=>`<tr class="${pgiBrandClass(p)}"><td class="td-mono">${escapeHtml(p.id)}</td><td class="td-clamp">${pgiBrandLabel(p)}${escapeHtml(publicationTitle(p))}</td><td>${(p.platforms||[]).map(k=>`<span class="badge b-blue" style="margin:1px">${PLATFORMS[k]?.icon||''} ${k}</span>`).join('')}</td><td><span class="badge ${statusBadge(p.status)}">${statusLabel(p.status)}</span></td><td class="text-muted text-sm">${new Date(p.createdAt||Date.now()).toLocaleString('fr-FR')}</td><td><button class="btn btn-ghost btn-sm" onclick="viewPost('${p.id}')">Voir</button><button class="btn btn-red btn-sm" onclick="deletePost('${p.id}');loadHistory()">Supprimer</button></td></tr>`).join(''):'<tr><td colspan="6" class="text-muted text-sm" style="padding:18px">Aucune publication</td></tr>';
+    tbody.innerHTML=(notice?'<tr><td colspan="6">'+notice+'</td></tr>':'')+rows;
   }catch(e){tbody.innerHTML='<tr><td colspan="6" class="text-red text-sm">'+escapeHtml(e.message)+'</td></tr>'} 
 } 
 
@@ -3267,7 +3306,8 @@ async function rememberAudiotelDevice(){
    notify('Audiotel est déverrouillé. Impossible de mémoriser cet appareil pour le moment.','err');
  }finally{
    audiotelRemembering=false;
-   await loadAudiotelConnections();
+   if(['dashboard','history','queue','calendar','automation'].includes(currentPage))refreshCurrent();
+   else await loadAudiotelConnections();
  }
 }
 
