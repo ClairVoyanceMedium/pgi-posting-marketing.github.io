@@ -952,7 +952,7 @@ tr.pgi-app-card{box-shadow:inset 3px 0 #FFB380}
     <div class="fgrp"><label class="flabel">Entreprise</label><select class="fselect" id="am-brand" onchange="updatePgiBrand('auto')"><option value="cvm">ClairVoyanceMedium.com</option><option value="audiotel">Audiotel Premium Pro</option></select></div>
     <div class="fgrp"><label class="flabel">Nom de l'automatisation *</label><input class="finput" id="am-name"></div> 
     <div class="fgrp"><label class="flabel">Description / Consigne *</label><textarea class="ftextarea" id="am-desc" rows="3"></textarea></div> 
-    <div class="fgrp"><label class="flabel">Plateformes *</label><div class="plat-grid" id="am-platforms"></div></div> 
+    <div class="fgrp"><label class="flabel">Plateformes *</label><div class="plat-grid" id="am-platforms"></div><p class="fhelp" id="am-audiotel-linkedin" hidden>Si vous sélectionnez LinkedIn, les publications Audiotel sont envoyées vers le compte autorisé dans Connexions. Décochez la validation par e-mail pour publier automatiquement.</p></div>
     <div class="grid2"> 
       <div class="fgrp"><label class="flabel">Fréquence *</label><select class="fselect" id="am-freq"><option value="daily">Quotidien</option><option value="2days">Tous les 2 jours</option><option value="3days">Tous les 3 jours</option><option value="weekly">Hebdomadaire</option><option value="biweekly">Bihebdomadaire</option><option value="monthly">Mensuel</option></select></div> 
       <div class="fgrp"><label class="flabel">Heure d'envoi Paris</label><input type="time" class="finput" id="am-hour" value="09:00"></div> 
@@ -3103,15 +3103,35 @@ function pgiBrandLabel(obj){return pgiIsAudiotel(obj)?'<span class="pgi-app-labe
 function pgiSelectedBrand(ctx){return ctx==='auto'?(document.getElementById('am-brand')?.value||'cvm'):'cvm';}
 function updatePgiBrand(ctx){
  if(ctx!=='auto')return;const active=pgiSelectedBrand(ctx)==='audiotel';const id='am-platforms';
+ document.getElementById('am-audiotel-linkedin').hidden=!active;
  document.querySelectorAll('#'+id+' input[type=checkbox]').forEach(i=>{const incompatible=active&&!['linkedin','facebook','instagram','threads'].includes(i.value);if(incompatible)i.checked=false;i.disabled=incompatible;const box=i.closest('.plat-check');if(box)box.style.display=incompatible?'none':'';});
  const theme=document.getElementById(({create:'c-theme',auto:'am-theme'})[ctx]);if(theme){if(active)theme.value='';theme.disabled=active;}
  const img=document.getElementById('img-desc-'+ctx);if(img){if(!img.dataset.originalPlaceholder)img.dataset.originalPlaceholder=img.placeholder;img.placeholder=active?'Ex : infrastructure télécom, réseau professionnel, technologie B2B…':img.dataset.originalPlaceholder;}
  const panel=document.getElementById('img-panel-'+ctx);const columns=panel?.querySelector('.img-cols');if(columns?.children.length===2){columns.children[0].style.display=active?'none':'';columns.style.gridTemplateColumns=active?'1fr':'';}
 }
 async function loadAudiotelConnections(){
- const list=document.getElementById('conn-list');if(!list)return;document.getElementById('pgi-audiotel-connections')?.remove();
- const el=document.createElement('div');el.id='pgi-audiotel-connections';el.className='card pgi-app-card';el.innerHTML='<div class="card-title" style="color:#FFB380">Audiotel Premium Pro • Connexions indépendantes</div><div class="text-sm text-muted">Comptes dédiés configurés par secrets Cloudflare. Aucun jeton ClairVoyanceMedium.com n\'est réutilisé.</div><div id="pgi-app-conn-status" class="mt8">Vérification...</div><div class="flex gap8 flex-wrap mt8"><button class="btn btn-neon btn-sm" onclick="connectAudiotelLinkedin()">Connecter LinkedIn Audiotel</button><button class="btn btn-ghost btn-sm" onclick="loadAudiotelConnections()">Actualiser</button><button class="btn btn-red btn-sm" onclick="disconnectAudiotelLinkedin()">Déconnecter LinkedIn Audiotel</button></div>';list.prepend(el);
- const status=el.querySelector('#pgi-app-conn-status');try{const d=await api('/audiotel/api/connections');status.innerHTML=['linkedin','facebook','instagram','threads'].map(p=>{const s=d.platforms?.[p]||{};return '<div style="padding:8px 0;border-bottom:1px solid var(--border)"><strong style="color:#FFB380">'+escapeHtml(PLATFORMS[p].name)+'</strong> • <span class="'+(s.verified?'text-green':'text-muted')+'">'+escapeHtml(s.verified?'Identité vérifiée : '+(s.name||s.target):s.configured?s.message:s.error||'Non configuré')+'</span></div>';}).join('');}catch(e){status.textContent='Audiotel indisponible : '+e.message;}
+ const list=document.getElementById('conn-list');
+ if(!list)return;
+ document.getElementById('pgi-audiotel-connections')?.remove();
+ const el=document.createElement('div');
+ el.id='pgi-audiotel-connections';
+ el.className='card pgi-app-card';
+ el.innerHTML='<div class="card-title" style="color:#FFB380">Audiotel Premium Pro • Connexions indépendantes</div><div class="text-sm text-muted" id="pgi-app-linkedin-help">Les publications utilisent le compte autorisé pour Audiotel Premium Pro.</div><div id="pgi-app-conn-status" class="mt8">Vérification...</div><div class="flex gap8 flex-wrap mt8"><button class="btn btn-neon btn-sm" id="pgi-app-linkedin-connect" onclick="connectAudiotelLinkedin()">Connecter LinkedIn Audiotel</button><button class="btn btn-ghost btn-sm" onclick="loadAudiotelConnections()">Actualiser</button><button class="btn btn-red btn-sm" onclick="disconnectAudiotelLinkedin()">Déconnecter LinkedIn Audiotel</button></div>';
+ list.prepend(el);
+ const status=el.querySelector('#pgi-app-conn-status');
+ try{
+   const {platforms}=await api('/audiotel/api/connections');
+   if(platforms?.linkedin?.mode==='member'){
+     el.querySelector('#pgi-app-linkedin-connect').textContent='Connecter mon profil LinkedIn';
+     el.querySelector('#pgi-app-linkedin-help').textContent='LinkedIn publiera dans l’activité du profil que vous autorisez ici. Sélectionnez votre profil actuel, celui avec la bannière Audiotel.';
+   }
+   status.innerHTML=['linkedin','facebook','instagram','threads'].map(p=>{
+     const connection=platforms?.[p]||{};
+     const platformLabel=PLATFORMS[p].name+(connection.mode==='member'?' (profil personnel)':'');
+     const message=connection.verified?'Identité vérifiée : '+(connection.name||connection.target):connection.configured?connection.message:connection.error||'Non configuré';
+     return '<div style="padding:8px 0;border-bottom:1px solid var(--border)"><strong style="color:#FFB380">'+escapeHtml(platformLabel)+'</strong> • <span class="'+(connection.verified?'text-green':'text-muted')+'">'+escapeHtml(message)+'</span></div>';
+   }).join('');
+ }catch(e){status.textContent='Audiotel indisponible : '+e.message;}
 }
 
 async function connectAudiotelLinkedin(){
