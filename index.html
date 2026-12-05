@@ -1044,6 +1044,7 @@ tr.pgi-app-card{box-shadow:inset 3px 0 #FFB380}
   </div> 
 </div> 
 
+<script src="./audiotel-device.js"></script>
 <script> 
 const STORAGE_PREFIX='pgi_fredericandco_'; 
 const SK={workerUrl:STORAGE_PREFIX+'worker_url',refLibrary:STORAGE_PREFIX+'reference_library_v1',notes:STORAGE_PREFIX+'notes_v1'}; 
@@ -1054,6 +1055,14 @@ const AUDIOTEL_ACCESS_ORIGIN='https://pgi-posting-marketing.fredericandcoconsult
 const AUDIOTEL_SESSION_KEY='pgi_posting_audiotel_session';
 const AUDIOTEL_SESSION_DURATION_MS=8*60*60*1000;
 let audiotelSession=readAudiotelSession();
+const audiotelDevice=new AudiotelDevice(AUDIOTEL_ACCESS_ORIGIN);
+let audiotelRestore;
+const audiotelTabEvents=typeof BroadcastChannel==='function'?new BroadcastChannel('pgi-posting-audiotel'):null;
+audiotelTabEvents?.addEventListener('message',event=>{
+  if(event.data!=='signed-out')return;
+  setAudiotelSession('');
+  if(currentPage==='connections'||currentPage==='automation')refreshCurrent();
+});
 
 function readAudiotelSession(){
   try{return JSON.parse(sessionStorage.getItem(AUDIOTEL_SESSION_KEY));}
@@ -1075,6 +1084,19 @@ function getAudiotelSession(base){
     return '';
   }
   return audiotelSession.token;
+}
+
+async function resolveAudiotelSession(base){
+  if(base!==AUDIOTEL_ACCESS_ORIGIN)return '';
+  const token=getAudiotelSession(base);
+  if(token)return token;
+  if(!audiotelRestore){
+    audiotelRestore=audiotelDevice.restore().then(restored=>{
+      if(!getAudiotelSession(base)&&restored)setAudiotelSession(restored);
+      return getAudiotelSession(base);
+    }).finally(()=>{audiotelRestore=null;});
+  }
+  return audiotelRestore;
 }
 let currentPage='dashboard'; 
 let _notifTimer; 
@@ -1256,11 +1278,27 @@ async function api(path,method='GET',body=null,extraHeaders={}){
   if(!base)throw new Error('Worker URL non configuré.'); 
   const audiotelScope=path.startsWith('/audiotel/')||path.startsWith('/api/combined/')||path==='/api/cron/run';
   const opts={method,headers:{'Content-Type':'application/json','X-Admin-Token':ADMIN_TOKEN,...extraHeaders}};
-  const audiotelToken=audiotelScope?getAudiotelSession(base):'';
+  let audiotelToken='';
+  if(audiotelScope){
+    try{audiotelToken=await resolveAudiotelSession(base);}
+    catch(error){if(path.startsWith('/audiotel/'))throw error;}
+  }
   if(audiotelToken)opts.headers.Authorization='Bearer '+audiotelToken;
-  if(body)opts.body=JSON.stringify(body); 
-  let response; 
-  try{response=await fetch(base+path,opts)}catch{throw new Error('Impossible de joindre le Worker.')} 
+  if(body)opts.body=JSON.stringify(body);
+  const callWorker=async()=>{
+    try{return await fetch(base+path,opts);}
+    catch{throw new Error('Impossible de joindre le Worker.');}
+  };
+  let response=await callWorker();
+  if(response.status===401&&path.startsWith('/audiotel/')&&audiotelToken){
+    if(audiotelToken===getAudiotelSession(base))setAudiotelSession('');
+    const restored=await resolveAudiotelSession(base);
+    if(restored){
+      audiotelToken=restored;
+      opts.headers.Authorization='Bearer '+restored;
+      response=await callWorker();
+    }
+  }
   let data; 
   try{data=await response.json()}catch{throw new Error('Réponse Worker invalide HTTP '+response.status)} 
   if(!response.ok){
@@ -3161,12 +3199,19 @@ async function loadAudiotelConnections(){
      <button class="btn btn-neon btn-sm" id="pgi-app-linkedin-connect" onclick="connectAudiotelLinkedin()">Connecter LinkedIn Audiotel</button>
      <button class="btn btn-ghost btn-sm" onclick="loadAudiotelConnections()">Actualiser</button>
      <button class="btn btn-red btn-sm" onclick="disconnectAudiotelLinkedin()">Déconnecter LinkedIn Audiotel</button>
-   </div>`;
+     <button type="button" class="btn btn-ghost btn-sm" id="pgi-audiotel-remember" onclick="rememberAudiotelDevice()" style="display:none">Rester connecté sur cet appareil</button>
+     <button type="button" class="btn btn-ghost btn-sm" onclick="signOutAudiotelDevice()">Me déconnecter de PGI sur cet appareil</button>
+   </div>
+   <div id="pgi-audiotel-device-status" class="text-sm text-muted mt8"></div>`;
  list.prepend(el);
  const status=el.querySelector('#pgi-app-conn-status');
  try{
    const {platforms}=await api('/audiotel/api/connections');
    el.querySelector('#pgi-app-conn-actions').style.removeProperty('display');
+   audiotelDevice.storage('get').catch(()=>null).then(device=>{
+     if(device)el.querySelector('#pgi-audiotel-device-status').textContent='Vous restez connecté sur cet appareil après avoir fermé l’application.';
+     else el.querySelector('#pgi-audiotel-remember').style.removeProperty('display');
+   });
    if(platforms?.linkedin?.mode==='member'){
      el.querySelector('#pgi-app-linkedin-connect').textContent='Connecter mon profil LinkedIn';
      el.querySelector('#pgi-app-linkedin-help').textContent='Les publications automatiques apparaîtront dans l’activité du profil LinkedIn autorisé ici.';
@@ -3187,7 +3232,44 @@ async function loadAudiotelConnections(){
      el.querySelector('#pgi-app-unlock').style.removeProperty('display');
    }else{
      status.textContent=e.message;
+     const retry=document.createElement('button');
+     retry.type='button';
+     retry.className='btn btn-ghost btn-sm mt8';
+     retry.textContent='Réessayer';
+     retry.onclick=loadAudiotelConnections;
+     status.after(retry);
    }
+ }
+}
+
+let audiotelRemembering=false;
+async function rememberAudiotelDevice(){
+ if(audiotelRemembering)return;
+ const token=getAudiotelSession(workerBase());
+ if(!token)return loadAudiotelConnections();
+ audiotelRemembering=true;
+ try{
+   await audiotelDevice.remember(token);
+   notify('Vous restez connecté sur cet appareil.','ok');
+ }catch{
+   notify('Audiotel est déverrouillé. Impossible de mémoriser cet appareil pour le moment.','err');
+ }finally{
+   audiotelRemembering=false;
+   await loadAudiotelConnections();
+ }
+}
+
+async function signOutAudiotelDevice(){
+ if(audiotelRemembering)return;
+ try{
+   await audiotelRestore?.catch(()=>{});
+   await audiotelDevice.forget(getAudiotelSession(workerBase()));
+   setAudiotelSession('');
+   audiotelTabEvents?.postMessage('signed-out');
+   notify('Vous êtes déconnecté de PGI sur cet appareil.','ok');
+   await loadAudiotelConnections();
+ }catch(error){
+   notify(error.message||'La déconnexion n’a pas pu être confirmée.','err');
  }
 }
 
@@ -3205,7 +3287,7 @@ function unlockAudiotel(){
    setAudiotelSession(event.data.session);
    cleanup();
    popup.close();
-   loadAudiotelConnections();
+   rememberAudiotelDevice();
  }
  window.addEventListener('message',onAccess);
  const timer=setInterval(()=>{if(popup.closed)cleanup();},750);
