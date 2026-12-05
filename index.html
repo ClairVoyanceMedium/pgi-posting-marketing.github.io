@@ -3212,9 +3212,21 @@ async function loadAudiotelConnections(){
      if(device)el.querySelector('#pgi-audiotel-device-status').textContent='Vous restez connecté sur cet appareil après avoir fermé l’application.';
      else el.querySelector('#pgi-audiotel-remember').style.removeProperty('display');
    });
-   if(platforms?.linkedin?.mode==='member'){
-     el.querySelector('#pgi-app-linkedin-connect').textContent='Connecter mon profil LinkedIn';
-     el.querySelector('#pgi-app-linkedin-help').textContent='Les publications automatiques apparaîtront dans l’activité du profil LinkedIn autorisé ici.';
+   const linkedin=platforms?.linkedin;
+   if(linkedin?.mode==='member'){
+     const connect=el.querySelector('#pgi-app-linkedin-connect');
+     const help=el.querySelector('#pgi-app-linkedin-help');
+     const expiresAt=linkedin.expiresAt;
+     const renewalDue=Number.isFinite(expiresAt)&&expiresAt-Date.now()<=7*24*60*60*1000;
+     if(linkedin.verified){
+       const endDate=Number.isFinite(expiresAt)?new Intl.DateTimeFormat('fr-FR',{dateStyle:'long',timeZone:'Europe/Paris'}).format(expiresAt):'';
+       help.textContent='Votre profil LinkedIn est déjà connecté. Les publications Audiotel apparaîtront dans son activité.'+(endDate?' Autorisation valable jusqu’au '+endDate+'.':'');
+       connect.textContent='Renouveler l’autorisation LinkedIn';
+       if(!renewalDue)connect.style.display='none';
+     }else{
+       connect.textContent='Connecter mon profil LinkedIn';
+       help.textContent='Autorisez le profil qui recevra les publications Audiotel.';
+     }
    }
    status.innerHTML=['linkedin','facebook','instagram','threads']
      .filter(p=>p==='linkedin'||platforms?.[p]?.configured)
