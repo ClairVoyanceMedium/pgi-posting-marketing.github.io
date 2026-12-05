@@ -3181,7 +3181,9 @@ async function loadAudiotelConnections(){
      }).join('');
  }catch(e){
    if(e.status===401){
-     status.textContent='Utilisez le mot de passe de l’espace Audiotel dans PGI Posting Marketing pour ouvrir les réglages. Les publications déjà programmées continuent pendant le verrouillage.';
+     status.innerHTML=`
+       <p>Pour déverrouiller les réglages LinkedIn, saisissez la valeur du secret Cloudflare <code>ADMIN_PASSWORD</code> dans <strong>Workers &amp; Pages → pgi-posting-marketing → Settings → Variables and Secrets</strong>.</p>
+       <p class="text-sm text-muted mt8">Si le secret dédié <code>APP_AUDIOTEL_PASSWORD</code> est configuré, saisissez sa valeur. Les publications déjà programmées continuent pendant le verrouillage.</p>`;
      el.querySelector('#pgi-app-unlock').style.removeProperty('display');
    }else{
      status.textContent=e.message;
