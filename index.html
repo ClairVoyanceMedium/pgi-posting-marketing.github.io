@@ -3182,7 +3182,7 @@ async function loadAudiotelConnections(){
  }catch(e){
    if(e.status===401){
      status.innerHTML=`
-       <p>Pour déverrouiller les réglages LinkedIn, saisissez la valeur du secret Cloudflare <code>ADMIN_PASSWORD</code> dans <strong>Workers &amp; Pages → pgi-posting-marketing → Settings → Variables and Secrets</strong>.</p>
+       <p>Dans le formulaire de déverrouillage, saisissez la valeur du secret Cloudflare <code>ADMIN_PASSWORD</code>. Ce secret est configuré sous <strong>Workers &amp; Pages → pgi-posting-marketing → Settings → Variables and Secrets</strong>.</p>
        <p class="text-sm text-muted mt8">Si le secret dédié <code>APP_AUDIOTEL_PASSWORD</code> est configuré, saisissez sa valeur. Les publications déjà programmées continuent pendant le verrouillage.</p>`;
      el.querySelector('#pgi-app-unlock').style.removeProperty('display');
    }else{
