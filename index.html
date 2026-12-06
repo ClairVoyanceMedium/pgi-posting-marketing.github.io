@@ -3228,11 +3228,11 @@ async function loadAudiotelConnections(){
  el.id='pgi-audiotel-connections';
  el.className='card pgi-app-card';
  el.innerHTML=`
-   <div class="card-title" style="color:#FFB380">LinkedIn · Audiotel Premium Pro</div>
-   <div class="text-sm text-muted" id="pgi-app-linkedin-help">Gérez le profil LinkedIn utilisé pour les publications automatiques d’Audiotel Premium Pro.</div>
+   <div class="card-title" style="color:#FFB380">Audiotel Premium Pro · LinkedIn et Facebook</div>
+   <div class="text-sm text-muted" id="pgi-app-linkedin-help">Consultez la connexion de la Page Facebook et du profil LinkedIn d’Audiotel Premium Pro.</div>
    <div id="pgi-app-conn-status" class="mt8" role="status">Vérification…</div>
    <div id="pgi-app-unlock" class="flex gap8 flex-wrap mt8" style="display:none">
-     <button type="button" class="btn btn-neon btn-sm" onclick="unlockAudiotel()">Déverrouiller les réglages LinkedIn</button>
+     <button type="button" class="btn btn-neon btn-sm" onclick="unlockAudiotel()">Déverrouiller les connexions Audiotel</button>
    </div>
    <div id="pgi-app-conn-actions" class="flex gap8 flex-wrap mt8" style="display:none">
      <button class="btn btn-neon btn-sm" id="pgi-app-linkedin-connect" onclick="connectAudiotelLinkedin()">Connecter LinkedIn Audiotel</button>
@@ -3327,9 +3327,9 @@ async function signOutAudiotelDevice(){
 
 function unlockAudiotel(){
  const base=workerBase();
- if(base!==AUDIOTEL_ACCESS_ORIGIN)return notify('Sélectionnez le Worker PGI Posting Marketing pour ouvrir les réglages LinkedIn Audiotel.','err');
+ if(base!==AUDIOTEL_ACCESS_ORIGIN)return notify('Sélectionnez le Worker PGI Posting Marketing pour ouvrir les connexions Audiotel.','err');
  const popup=window.open(base+'/audiotel/access','pgi_audiotel_access','width=540,height=590');
- if(!popup)return notify('Autorisez l’ouverture de la fenêtre des réglages LinkedIn Audiotel.','err');
+ if(!popup)return notify('Autorisez l’ouverture de la fenêtre des connexions Audiotel.','err');
  function cleanup(){
    window.removeEventListener('message',onAccess);
    clearInterval(timer);
