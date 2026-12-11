@@ -3268,13 +3268,19 @@ async function loadAudiotelConnections(){
      }
    }
    status.innerHTML=['linkedin','facebook','instagram','threads']
-     .filter(p=>p==='linkedin'||platforms?.[p]?.configured)
+     .filter(p=>p==='linkedin'||platforms?.[p]?.configured||platforms?.[p]?.manageable)
      .map(p=>{
        const connection=platforms?.[p]||{};
        const platformLabel=PLATFORMS[p].name+(connection.mode==='member'?' (profil personnel)':'');
-       const message=connection.verified?'Identité vérifiée : '+(connection.name||connection.target):connection.configured?connection.message:connection.error||'Non configuré';
-       return '<div style="padding:8px 0;border-bottom:1px solid var(--border)"><strong style="color:#FFB380">'+escapeHtml(platformLabel)+'</strong> • <span class="'+(connection.verified?'text-green':'text-muted')+'">'+escapeHtml(message)+'</span></div>';
+       const message=connection.disconnected?'Déconnecté':connection.verified?'Identité vérifiée : '+(connection.name||connection.target):connection.configured?connection.message:connection.error||'Non configuré';
+       const button=connection.manageable
+         ? '<div class="mt8"><button type="button" class="btn btn-sm '+(connection.disconnected?'btn-neon':'btn-red')+'" data-audiotel-platform="'+p+'" data-action="'+(connection.disconnected?'reconnect':'disconnect')+'">'+(connection.disconnected?'Reconnecter ':'Déconnecter ')+escapeHtml(platformLabel)+'</button></div>'
+         : '';
+       return '<div style="padding:8px 0;border-bottom:1px solid var(--border)"><strong style="color:#FFB380">'+escapeHtml(platformLabel)+'</strong> • <span class="'+(connection.verified?'text-green':'text-muted')+'">'+escapeHtml(message)+'</span>'+button+'</div>';
      }).join('');
+   status.querySelectorAll('[data-audiotel-platform]').forEach(button=>{
+     button.addEventListener('click',()=>changeAudiotelConnection(button));
+   });
  }catch(e){
    if(e.status===401){
      status.innerHTML=`
@@ -3290,6 +3296,21 @@ async function loadAudiotelConnections(){
      retry.onclick=loadAudiotelConnections;
      status.after(retry);
    }
+ }
+}
+
+async function changeAudiotelConnection(button){
+ const {audiotelPlatform:platform,action}=button.dataset;
+ const label=PLATFORMS[platform].name;
+ if(action==='disconnect'&&!confirm('Déconnecter '+label+' dans Audiotel ?'))return;
+ button.disabled=true;
+ try{
+   const result=await api('/audiotel/api/connections/'+platform+'/'+action,'POST');
+   notify(label+(result.disconnected?' déconnecté.':' reconnecté.'),'ok');
+   await loadAudiotelConnections();
+ }catch(error){
+   notify(error.message,'err');
+   button.disabled=false;
  }
 }
 
