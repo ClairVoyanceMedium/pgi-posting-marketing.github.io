@@ -3228,8 +3228,8 @@ async function loadAudiotelConnections(){
  el.id='pgi-audiotel-connections';
  el.className='card pgi-app-card';
  el.innerHTML=`
-   <div class="card-title" style="color:#FFB380">Audiotel Premium Pro · LinkedIn et Facebook</div>
-   <div class="text-sm text-muted" id="pgi-app-linkedin-help">Consultez la connexion de la Page Facebook et du profil LinkedIn d’Audiotel Premium Pro.</div>
+   <div class="card-title" style="color:#FFB380">Audiotel Premium Pro · Connexions</div>
+   <div class="text-sm text-muted" id="pgi-app-linkedin-help">Comptes utilisés pour les publications Audiotel.</div>
    <div id="pgi-app-conn-status" class="mt8" role="status">Vérification…</div>
    <div id="pgi-app-unlock" class="flex gap8 flex-wrap mt8" style="display:none">
      <button type="button" class="btn btn-neon btn-sm" onclick="unlockAudiotel()">Déverrouiller les connexions Audiotel</button>
@@ -3237,9 +3237,9 @@ async function loadAudiotelConnections(){
    <div id="pgi-app-conn-actions" class="flex gap8 flex-wrap mt8" style="display:none">
      <button class="btn btn-neon btn-sm" id="pgi-app-linkedin-connect" onclick="connectAudiotelLinkedin()">Connecter LinkedIn Audiotel</button>
      <button class="btn btn-ghost btn-sm" onclick="loadAudiotelConnections()">Actualiser</button>
-     <button class="btn btn-red btn-sm" onclick="disconnectAudiotelLinkedin()">Déconnecter LinkedIn Audiotel</button>
+     <button class="btn btn-red btn-sm" onclick="disconnectAudiotelLinkedin()">Déconnecter LinkedIn uniquement</button>
      <button type="button" class="btn btn-ghost btn-sm" id="pgi-audiotel-remember" onclick="rememberAudiotelDevice()" style="display:none">Rester connecté sur cet appareil</button>
-     <button type="button" class="btn btn-ghost btn-sm" onclick="signOutAudiotelDevice()">Me déconnecter de PGI sur cet appareil</button>
+     <button type="button" class="btn btn-ghost btn-sm" onclick="signOutAudiotelDevice()">Verrouiller Audiotel sur cet appareil</button>
    </div>
    <div id="pgi-audiotel-device-status" class="text-sm text-muted mt8"></div>`;
  list.prepend(el);
@@ -3318,7 +3318,7 @@ async function signOutAudiotelDevice(){
    await audiotelDevice.forget(getAudiotelSession(workerBase()));
    setAudiotelSession('');
    audiotelTabEvents?.postMessage('signed-out');
-   notify('Vous êtes déconnecté de PGI sur cet appareil.','ok');
+   notify('Espace Audiotel verrouillé sur cet appareil.','ok');
    await loadAudiotelConnections();
  }catch(error){
    notify(error.message||'La déconnexion n’a pas pu être confirmée.','err');
@@ -3349,7 +3349,7 @@ async function connectAudiotelLinkedin(){
  const win=window.open('','_blank');if(!win)return notify('Autorisez l’ouverture de la fenêtre LinkedIn.','err');
  try{const d=await api('/audiotel/api/linkedin/connect','POST');if(!d.url)throw new Error('URL OAuth absente');win.location.href=d.url;const timer=setInterval(()=>{if(win.closed){clearInterval(timer);loadAudiotelConnections();}},700);}catch(e){win.close();notify(e.message,'err');}
 }
-async function disconnectAudiotelLinkedin(){if(!confirm('Déconnecter exclusivement LinkedIn Audiotel ?'))return;try{const d=await api('/audiotel/api/linkedin/disconnect','POST');notify(d.manualTokenConfigured?'Jeton OAuth supprimé. Le secret manuel Cloudflare reste actif.':'LinkedIn Audiotel déconnecté.','ok');loadAudiotelConnections();}catch(e){notify(e.message,'err');}}
+async function disconnectAudiotelLinkedin(){if(!confirm('Déconnecter LinkedIn uniquement ?'))return;try{const d=await api('/audiotel/api/linkedin/disconnect','POST');notify(d.manualTokenConfigured?'Jeton OAuth supprimé. Le secret manuel Cloudflare reste actif.':'LinkedIn Audiotel déconnecté.','ok');loadAudiotelConnections();}catch(e){notify(e.message,'err');}}
 </script> 
 </body> 
 </html>
