@@ -160,6 +160,7 @@ tr.pgi-app-card{box-shadow:inset 3px 0 #FFB380}
       <button onclick="editForumDocLink(event)" title="Modifier nom et lien" style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:12px;padding:0;line-height:1;flex-shrink:0">🔗</button> 
     </div> 
   </div> 
+  <div class="nav-item" onclick="nav('estateforums')" id="nav-estateforums"><span class="nav-icon">🏠</span>Forum pour publicité immobilier</div>
   <div class="nav-item" onclick="nav('forumchat')" id="nav-forumchat"><span class="nav-icon">🧠</span>Expert Forums IA</div> 
   <div class="nav-item" onclick="nav('forumhistory')" id="nav-forumhistory"><span class="nav-icon">📜</span>Historique forums</div> 
   <div class="nav-item" onclick="nav('clicks')" id="nav-clicks"><span class="nav-icon">📊</span>Stats clics</div> 
@@ -512,6 +513,32 @@ tr.pgi-app-card{box-shadow:inset 3px 0 #FFB380}
       </div> 
       <div class="fgrp"><label class="flabel">Forums à analyser</label><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px" id="forums-checklist"></div></div> 
       <div id="forums-results" style="margin-top:8px"></div></div></div> 
+
+    <!-- FORUMS IMMOBILIER (PGI Estate International) --> 
+    <div class="page" id="page-estateforums"><div class="card"><div class="card-title flex-between"><span>Forum pour publicité immobilier</span><button class="btn btn-neon" id="btn-estate-forums" onclick="analyzeEstateForums()"><span class="loader" id="estate-forums-ldr" style="display:none"></span>🔍 Analyser les forums</button></div> 
+      <div style="background:rgba(238,119,34,.06);border:1px solid rgba(238,119,34,.2);border-radius:8px;padding:12px 16px;margin-bottom:18px"><div style="font-size:12px;color:var(--orange);font-weight:700;margin-bottom:4px">Comment ça marche</div><div class="text-sm text-muted">Cochez les forums, entrez un thème précis dans la barre de recherche (optionnel) et cliquez sur Analyser. Si un thème est saisi, il prime sur les sujets par défaut et cible exactement ce que vous cherchez. Les résultats sont triés du post le plus récent au plus ancien. PGI Estate International uniquement — 47 pays. Vérifiez le règlement du forum avant toute publication ; aucune réponse n’est postée automatiquement.</div></div> 
+      <div class="fgrp" style="margin-bottom:18px"> 
+        <label class="flabel">🔎 Recherche thématique (optionnel — prime sur les sujets par défaut)</label> 
+        <div style="position:relative"> 
+          <input class="finput" id="estate-forums-search-query" placeholder="Ex : vendre une maison, agence immobilière, location, recherche de bien…" style="padding-right:110px" oninput="onEstateForumSearchInput()" onkeydown="if(event.key==='Enter')analyzeEstateForums()"> 
+          <button class="btn btn-ghost btn-sm" onclick="clearEstateForumSearch()" id="estate-forums-search-clear" style="display:none;position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:11px">✕ Effacer</button> 
+        </div> 
+        <div id="estate-forums-search-status" style="margin-top:7px;font-size:11px;color:var(--text3)">Sans thème : l'IA recherche les sujets immobiliers les plus actifs du moment.</div> 
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px" id="estate-forums-quick-tags"> 
+          <span class="forums-tag" onclick="setEstateForumSearch(this)">déposer une annonce</span> 
+          <span class="forums-tag" onclick="setEstateForumSearch(this)">vendre un bien</span> 
+          <span class="forums-tag" onclick="setEstateForumSearch(this)">acheter un logement</span> 
+          <span class="forums-tag" onclick="setEstateForumSearch(this)">trouver une location</span> 
+          <span class="forums-tag" onclick="setEstateForumSearch(this)">agence immobilière</span> 
+          <span class="forums-tag" onclick="setEstateForumSearch(this)">propriétaire bailleur</span> 
+          <span class="forums-tag" onclick="setEstateForumSearch(this)">immobilier international</span> 
+          <span class="forums-tag" onclick="setEstateForumSearch(this)">location saisonnière</span> 
+          <span class="forums-tag" onclick="setEstateForumSearch(this)">locaux professionnels</span> 
+          <span class="forums-tag" onclick="setEstateForumSearch(this)">vente entre particuliers</span> 
+        </div> 
+      </div> 
+      <div class="fgrp"><label class="flabel">Forums à analyser</label><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px" id="estate-forums-checklist"></div></div> 
+      <div id="estate-forums-results" style="margin-top:8px"></div><details style="margin-top:18px"><summary style="cursor:pointer;color:var(--neon);font-size:12px">📜 Historique des réponses immobilières</summary><div id="estate-forums-history" style="margin-top:12px"></div></details></div></div> 
 
     <!-- CHAT IA EXPERT FORUMS --> 
     <div class="page" id="page-forumchat"> 
@@ -1045,6 +1072,7 @@ tr.pgi-app-card{box-shadow:inset 3px 0 #FFB380}
 </div> 
 
 <script src="./audiotel-device.js"></script>
+<script src="./estate-forums.js?v=20261222-1"></script>
 <script> 
 const STORAGE_PREFIX='pgi_fredericandco_'; 
 const SK={workerUrl:STORAGE_PREFIX+'worker_url',refLibrary:STORAGE_PREFIX+'reference_library_v1',notes:STORAGE_PREFIX+'notes_v1'}; 
@@ -1266,7 +1294,7 @@ const CONN_FIELDS={
   dailymotion:[{k:'note',l:'Mode semi-auto',t:'text',h:'Upload vidéo séparé'}] 
 }; 
 
-const PAGE_TITLES={sms:'SMS Marketing',ebay:'Annonces eBay',googleads:'Google Ads',microsoftads:'Microsoft Ads',metaads:'Meta Ads',dashboard:'Tableau de bord',create:'Créer un post',queue:'File de validation',history:'Historique',calendar:'Calendrier',platforms:'Statut des plateformes',connections:'Connexions aux plateformes',references:'Bibliothèque images',links:'Liens du site',guide:'Guide plateformes',ai:'Configuration AI',email:'Configuration email',logs:'Logs système',myposts:'Posts programmés à date fixe',automation:'Automatisation',notes:'Notes',forums:'Forum pour Publicités',forumchat:'Expert Marketing Forums IA',horaires:'Meilleurs horaires par plateforme',forumhistory:'Historique réponses forums',clicks:'Statistiques de clics'}; 
+const PAGE_TITLES={sms:'SMS Marketing',ebay:'Annonces eBay',googleads:'Google Ads',microsoftads:'Microsoft Ads',metaads:'Meta Ads',dashboard:'Tableau de bord',create:'Créer un post',queue:'File de validation',history:'Historique',calendar:'Calendrier',platforms:'Statut des plateformes',connections:'Connexions aux plateformes',references:'Bibliothèque images',links:'Liens du site',guide:'Guide plateformes',ai:'Configuration AI',email:'Configuration email',logs:'Logs système',myposts:'Posts programmés à date fixe',automation:'Automatisation',notes:'Notes',forums:'Forum pour Publicités',estateforums:'Forum pour publicité immobilier',forumchat:'Expert Marketing Forums IA',horaires:'Meilleurs horaires par plateforme',forumhistory:'Historique réponses forums',clicks:'Statistiques de clics'}; 
 
 /* ──── API ──── */ 
 async function api(path,method='GET',body=null,extraHeaders={}){
@@ -1331,7 +1359,7 @@ function statusBadge(s){return{published:'b-green',pending_validation:'b-orange'
 function toggleSidebar(){document.querySelector('.sidebar').classList.toggle('open');document.getElementById('overlay').classList.toggle('on')} 
 function closeSidebar(){document.querySelector('.sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('on')} 
 function nav(name){currentPage=name;try{localStorage.setItem('pgi_last_page',name);}catch(e){}if(window.innerWidth<=900)closeSidebar();document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));document.getElementById('page-'+name)?.classList.add('active');document.getElementById('nav-'+name)?.classList.add('active');document.getElementById('page-title').textContent=PAGE_TITLES[name]||name;refreshCurrent()} 
-function refreshCurrent(){if(currentPage==='dashboard')loadStats();if(currentPage==='connections')loadConnectionStatuses();if(currentPage==='platforms')loadPlatStatus();if(currentPage==='queue')loadQueue();if(currentPage==='history')loadHistory();if(currentPage==='myposts')loadMyPosts();if(currentPage==='automation')loadAutomations();if(currentPage==='ai')loadAiConfig();if(currentPage==='email')loadEmailConfig();if(currentPage==='logs')loadLogs();if(currentPage==='calendar')initCalendar();if(currentPage==='links')buildLinksTable();if(currentPage==='references')renderReferenceLibrary();if(currentPage==='notes')renderNotes();if(currentPage==='forums'){buildForumsChecklist();restoreForumResults();}if(currentPage==='horaires')renderHoraires();if(currentPage==='forumhistory')loadForumHistory();if(currentPage==='clicks')loadClickStats();if(currentPage==='ebay')initEbayPage();if(currentPage==='googleads')initGoogleAdsPage();if(currentPage==='microsoftads')initMicrosoftAdsPage();if(currentPage==='metaads')initMetaAdsPage();if(currentPage==='sms')initSmsPage();} 
+function refreshCurrent(){if(currentPage==='dashboard')loadStats();if(currentPage==='connections')loadConnectionStatuses();if(currentPage==='platforms')loadPlatStatus();if(currentPage==='queue')loadQueue();if(currentPage==='history')loadHistory();if(currentPage==='myposts')loadMyPosts();if(currentPage==='automation')loadAutomations();if(currentPage==='ai')loadAiConfig();if(currentPage==='email')loadEmailConfig();if(currentPage==='logs')loadLogs();if(currentPage==='calendar')initCalendar();if(currentPage==='links')buildLinksTable();if(currentPage==='references')renderReferenceLibrary();if(currentPage==='notes')renderNotes();if(currentPage==='forums'){buildForumsChecklist();restoreForumResults();}if(currentPage==='estateforums'){buildEstateForumsChecklist();restoreEstateForumResults();loadEstateForumHistory();}if(currentPage==='horaires')renderHoraires();if(currentPage==='forumhistory')loadForumHistory();if(currentPage==='clicks')loadClickStats();if(currentPage==='ebay')initEbayPage();if(currentPage==='googleads')initGoogleAdsPage();if(currentPage==='microsoftads')initMicrosoftAdsPage();if(currentPage==='metaads')initMetaAdsPage();if(currentPage==='sms')initSmsPage();} 
 
 /* ──── WORKER ──── */ 
 function saveWorkerUrl(){const v=document.getElementById('worker-url-inp').value.trim();if(!v)return notify('Entrez une URL Worker valide.','err');if(v.replace(/\/$/,'')!==workerBase())setAudiotelSession('');WORKER_URL=v;localStorage.setItem(SK.workerUrl,v);updateWorkerStatus();notify('URL Worker sauvegardée. Récupération de vos réglages...','ok');syncSettingsFromCloud().then(()=>{applyAllPersonalLinks();refreshCurrent();notify('Réglages et liens synchronisés depuis le cloud.','ok');});refreshCurrent()}
