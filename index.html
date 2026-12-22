@@ -153,7 +153,7 @@ tr.pgi-app-card{box-shadow:inset 3px 0 #FFB380}
   <div class="nav-item" onclick="nav('references')" id="nav-references"><span class="nav-icon">◉</span>Bibliothèque images</div> 
   <div class="nav-item" onclick="nav('links')" id="nav-links"><span class="nav-icon">⬢</span>Liens du site</div> 
   <div class="nav-section">Système</div> 
-  <div class="nav-item" onclick="nav('forums')" id="nav-forums"><span class="nav-icon">💬</span>Forum pour Publicités</div> 
+  <div class="nav-item" onclick="nav('forums')" id="nav-forums"><span class="nav-icon">💬</span>Forum pour publicité spirituelle</div> 
   <div style="padding:0 10px 4px 10px"> 
     <div style="display:flex;align-items:center;gap:5px;background:rgba(0,191,255,.06);border:1px solid rgba(0,191,255,.18);border-radius:8px;padding:6px 10px"> 
       <a id="nav-forum-doc-link" href="https://docs.google.com/document/d/1C21PD4dVRVARkU1IcLlXKkoyTkvm_qJO/edit?usp=drivesdk&ouid=105928651377496364202&rtpof=true&sd=true" target="_blank" style="flex:1;font-size:11px;color:var(--neon);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="Ouvrir le document"><span id="nav-forum-doc-name">📄 Document forums</span></a> 
@@ -489,7 +489,7 @@ tr.pgi-app-card{box-shadow:inset 3px 0 #FFB380}
     </div> 
 
     <!-- FORUMS --> 
-    <div class="page" id="page-forums"><div class="card"><div class="card-title flex-between"><span>Forum pour Publicités</span><button class="btn btn-neon" id="btn-forums" onclick="analyzeForums()"><span class="loader" id="forums-ldr" style="display:none"></span>🔍 Analyser les forums</button></div> 
+    <div class="page" id="page-forums"><div class="card"><div class="card-title flex-between"><span>Forum pour publicité spirituelle</span><button class="btn btn-neon" id="btn-forums" onclick="analyzeForums()"><span class="loader" id="forums-ldr" style="display:none"></span>🔍 Analyser les forums</button></div> 
       <div style="background:rgba(238,119,34,.06);border:1px solid rgba(238,119,34,.2);border-radius:8px;padding:12px 16px;margin-bottom:18px"><div style="font-size:12px;color:var(--orange);font-weight:700;margin-bottom:4px">Comment ça marche</div><div class="text-sm text-muted">Cochez les forums, entrez un thème précis dans la barre de recherche (optionnel) et cliquez sur Analyser. Si un thème est saisi, il prime sur les sujets par défaut et cible exactement ce que vous cherchez. Les résultats sont triés du post le plus récent au plus ancien.</div></div> 
       <div class="fgrp" style="margin-bottom:18px"> 
         <label class="flabel">🔎 Recherche thématique (optionnel — prime sur les sujets par défaut)</label> 
@@ -1294,7 +1294,7 @@ const CONN_FIELDS={
   dailymotion:[{k:'note',l:'Mode semi-auto',t:'text',h:'Upload vidéo séparé'}] 
 }; 
 
-const PAGE_TITLES={sms:'SMS Marketing',ebay:'Annonces eBay',googleads:'Google Ads',microsoftads:'Microsoft Ads',metaads:'Meta Ads',dashboard:'Tableau de bord',create:'Créer un post',queue:'File de validation',history:'Historique',calendar:'Calendrier',platforms:'Statut des plateformes',connections:'Connexions aux plateformes',references:'Bibliothèque images',links:'Liens du site',guide:'Guide plateformes',ai:'Configuration AI',email:'Configuration email',logs:'Logs système',myposts:'Posts programmés à date fixe',automation:'Automatisation',notes:'Notes',forums:'Forum pour Publicités',estateforums:'Forum pour publicité immobilier',forumchat:'Expert Marketing Forums IA',horaires:'Meilleurs horaires par plateforme',forumhistory:'Historique réponses forums',clicks:'Statistiques de clics'}; 
+const PAGE_TITLES={sms:'SMS Marketing',ebay:'Annonces eBay',googleads:'Google Ads',microsoftads:'Microsoft Ads',metaads:'Meta Ads',dashboard:'Tableau de bord',create:'Créer un post',queue:'File de validation',history:'Historique',calendar:'Calendrier',platforms:'Statut des plateformes',connections:'Connexions aux plateformes',references:'Bibliothèque images',links:'Liens du site',guide:'Guide plateformes',ai:'Configuration AI',email:'Configuration email',logs:'Logs système',myposts:'Posts programmés à date fixe',automation:'Automatisation',notes:'Notes',forums:'Forum pour publicité spirituelle',estateforums:'Forum pour publicité immobilier',forumchat:'Expert Marketing Forums IA',horaires:'Meilleurs horaires par plateforme',forumhistory:'Historique réponses forums',clicks:'Statistiques de clics'}; 
 
 /* ──── API ──── */ 
 async function api(path,method='GET',body=null,extraHeaders={}){
