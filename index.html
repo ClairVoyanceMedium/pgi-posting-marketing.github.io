@@ -126,6 +126,7 @@ body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;back
 tr.pgi-app-card{box-shadow:inset 3px 0 #FFB380}
 .pgi-app-label{display:block;color:#FFB380;font-size:10px;letter-spacing:.5px;font-weight:700;margin-bottom:4px;text-shadow:0 0 6px rgba(255,179,128,.48)}
 .cal-event.pgi-app-card{color:#FFB380;background:rgba(255,179,128,.12);border:1px solid rgba(255,179,128,.55)}
+ .pgi-estate-card{border-color:#39ff14!important;box-shadow:0 0 8px rgba(57,255,20,.25)}tr.pgi-estate-card{box-shadow:inset 3px 0 #39ff14}.pgi-estate-label{color:#39ff14;background:rgba(57,255,20,.08);border:1px solid rgba(57,255,20,.55);display:inline-block;font-size:10px;font-weight:700;letter-spacing:.7px;border-radius:5px;padding:4px 8px;margin-right:8px;line-height:1.35}
 </style> 
 </head>
 <body> 
@@ -465,7 +466,7 @@ tr.pgi-app-card{box-shadow:inset 3px 0 #FFB380}
     <div class="page" id="page-myposts"><div class="card"><div class="card-title flex-between">Posts programmés à date fixe<button class="btn btn-neon btn-sm" onclick="openSchedModal()">+ Nouveau post</button></div><div style="background:rgba(0,191,255,.05);border:1px solid rgba(0,191,255,.15);border-radius:8px;padding:12px 16px;margin-bottom:16px"><div style="font-size:12px;color:var(--neon);font-weight:700;margin-bottom:4px">Posts à date et heure exactes choisies par vous</div><div class="text-sm text-muted">Créez un post, choisissez une date et heure précises, et le système l'enverra en validation au moment voulu.</div></div><div id="myposts-list"><div class="text-muted text-sm">Chargement...</div></div></div></div> 
 
     <!-- AUTOMATISATION --> 
-    <div class="page" id="page-automation"><div class="card"><div class="card-title flex-between">Automatisation<button class="btn btn-neon btn-sm" onclick="openAutoModal()">+ Nouvelle automatisation</button></div><div style="background:rgba(238,119,34,.06);border:1px solid rgba(238,119,34,.2);border-radius:8px;padding:12px 16px;margin-bottom:16px"><div style="font-size:12px;color:var(--orange);font-weight:700;margin-bottom:4px">Fréquence choisie par vous — Cloudflare vérifie par Cron</div><div class="text-sm text-muted">Bouton Vérifier maintenant ajouté pour forcer le traitement si l'automatisation reste en "imminent".</div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px"><span class="badge b-blue">Quotidien</span><span class="badge b-blue">Tous les 2 jours</span><span class="badge b-blue">Tous les 3 jours</span><span class="badge b-blue">Hebdomadaire</span><span class="badge b-blue">Bihebdomadaire</span><span class="badge b-blue">Mensuel</span><button class="btn btn-ghost btn-sm" onclick="runCronNow()" style="margin-left:auto">Vérifier maintenant</button></div><div id="auto-list"><div class="text-muted text-sm">Chargement...</div></div></div></div> 
+    <div class="page" id="page-automation"><div class="card"><div class="card-title flex-between">Automatisation<button class="btn btn-neon btn-sm" onclick="openAutoModal()">+ Nouvelle automatisation</button></div><div style="background:rgba(238,119,34,.06);border:1px solid rgba(238,119,34,.2);border-radius:8px;padding:12px 16px;margin-bottom:16px"><div style="font-size:12px;color:var(--orange);font-weight:700;margin-bottom:4px">Fréquence choisie par vous — Cloudflare vérifie par Cron</div><div class="text-sm text-muted">Bouton Vérifier maintenant ajouté pour forcer le traitement si l'automatisation reste en "imminent".</div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px"><span class="badge b-blue">Quotidien</span><span class="badge b-blue">Tous les 2 jours</span><span class="badge b-blue">Tous les 3 jours</span><span class="badge b-blue">Hebdomadaire</span><span class="badge b-blue">Bihebdomadaire</span><span class="badge b-blue">Mensuel</span><button class="btn btn-ghost btn-sm" onclick="runCronNow()" style="margin-left:auto">Vérifier maintenant</button></div><div class="pgi-estate-card" style="border:1px solid #39ff14;border-radius:10px;padding:14px;margin-bottom:16px"><div class="flex-between flex-wrap gap8"><span class="pgi-estate-label">PGI ESTATE INTERNATIONAL</span><button class="btn btn-ghost btn-sm" onclick="openEstateAuto()">+ Nouvelle automatisation PGI Estate</button></div><div class="text-sm text-muted mt8">Threads · Facebook · LinkedIn. Comptes et publications indépendants.</div><div class="mt8 text-sm" id="estate-auto-status">Connexions à vérifier dans Plateformes.</div></div><div id="auto-list"><div class="text-muted text-sm">Chargement...</div></div></div></div> 
 
     <!-- MEILLEURS HORAIRES --> 
     <div class="page" id="page-horaires"> 
@@ -1003,8 +1004,8 @@ tr.pgi-app-card{box-shadow:inset 3px 0 #FFB380}
   <div style="background:var(--panel);border:1px solid var(--border2);border-radius:14px;width:100%;max-width:760px;max-height:92vh;overflow-y:auto;padding:28px"> 
     <div class="flex-between mb16"><div class="card-title" style="margin:0;border:none;padding:0" id="auto-modal-title">Nouvelle automatisation</div><button class="btn btn-ghost btn-sm" onclick="closeAutoModal()">✕</button></div> 
     <input type="hidden" id="am-id"> 
-    <div class="fgrp"><label class="flabel">Entreprise</label><select class="fselect" id="am-brand" onchange="updatePgiBrand('auto')"><option value="cvm">ClairVoyanceMedium.com</option><option value="audiotel">Audiotel Premium Pro</option></select></div>
-    <div class="fgrp"><label class="flabel">Nom de l'automatisation *</label><input class="finput" id="am-name"></div> 
+    <div class="fgrp"><label class="flabel">Entreprise</label><select class="fselect" id="am-brand" onchange="updatePgiBrand('auto')"><option value="cvm">ClairVoyanceMedium.com</option><option value="audiotel">Audiotel Premium Pro</option><option value="estate">PGI Estate International</option></select></div>
+    <div id="am-estate-draft" class="fgrp" hidden><label class="flabel"><input type="checkbox" id="am-estate-active"> Activer cette automatisation Estate</label><div class="fhelp">Enregistrer inactive tant que les comptes ne sont pas raccordés. Aucun envoi sans comptes vérifiés.</div></div><div class="fgrp"><label class="flabel">Nom de l'automatisation *</label><input class="finput" id="am-name"></div> 
     <div class="fgrp"><label class="flabel">Description / Consigne *</label><textarea class="ftextarea" id="am-desc" rows="3"></textarea></div> 
     <div class="fgrp"><label class="flabel">Plateformes *</label><div class="plat-grid" id="am-platforms"></div><p class="fhelp" id="am-audiotel-linkedin" hidden>Les publications LinkedIn sont envoyées vers le profil Audiotel autorisé dans Plateformes. Décochez la validation par e-mail pour publier automatiquement.</p></div>
     <div class="grid2"> 
@@ -1326,8 +1327,10 @@ const PAGE_TITLES={sms:'SMS Marketing',ebay:'Annonces eBay',googleads:'Google Ad
 
 /* ──── API ──── */ 
 async function api(path,method='GET',body=null,extraHeaders={}){
+  const estateMatch=path.match(/^\/api\/(posts|automations)\/(EST-[^/?]+)/);
   const brandMatch=path.match(/^\/api\/(posts|automations)\/(APP-[^/?]+)/);
-  if(brandMatch || (method==='POST' && body?.brand==='audiotel' && path==='/api/automations'))path='/audiotel'+path;
+  if(estateMatch||(method==='POST'&&body?.brand==='estate'&&path==='/api/automations'))path='/estate'+path;
+  else if(brandMatch || (method==='POST' && body?.brand==='audiotel' && path==='/api/automations'))path='/audiotel'+path;
   else if(method==='GET' && path==='/api/automations')path='/api/combined/automations';
   if(body?.brand){const {brand,...rest}=body;body=rest;}
   const base=(WORKER_URL||'').replace(/\/$/,''); 
@@ -1373,6 +1376,12 @@ async function api(path,method='GET',body=null,extraHeaders={}){
     const error=new Error(data.error||'Erreur HTTP '+response.status);
     error.status=response.status;
     throw error;
+  }
+  if(combinedRead){
+    const kind=path.includes('/automations')?'automations':path.includes('/posts')?'posts':'';
+    if(kind){
+      try{const rr=await fetch(base+'/estate/api/'+kind+(path.includes('?')?'?'+path.split('?')[1]:''),{headers:{'X-Admin-Token':ADMIN_TOKEN},cache:'no-store'});const d=await rr.json();if(!rr.ok)throw Error('HTTP '+rr.status);const rows=(d[kind]||[]).map(x=>({...x,brand:'estate'}));data[kind]=[...(data[kind]||[]),...rows];if(kind==='posts')data[kind].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));data.estateIncluded=true;}catch{data.estateIncluded=false;}
+    }
   }
   return data; 
 } 
@@ -1676,6 +1685,7 @@ async function checkOAuth(key){
 async function loadConnectionStatuses(){ 
   buildConnectionsList();
   loadAudiotelConnections(); 
+  loadEstateConnections();
   for(const key of Object.keys(PLATFORMS))await checkOAuth(key).catch(()=>null); 
   try{ 
     const data=await api('/api/platforms'); 
@@ -1799,7 +1809,7 @@ function renderResult(content,imageUrl,platforms,postId){
   document.getElementById('result-footer').innerHTML=`<div class="flex gap12 flex-wrap"><button class="btn btn-green btn-full" onclick="publishNow('${postId}')">▶ Publier maintenant</button><button class="btn btn-ghost" onclick="resetCreate()">Nouveau post</button></div>`; 
 } 
 
-async function publishNow(id){try{const d=await api('/api/posts/'+id+'/publish','POST');notify('Publication terminée : '+d.status,id.startsWith('APP-')&&d.status!=='published'?'err':'ok');loadStats()}catch(e){notify(e.message,'err')}} 
+async function publishNow(id){try{const d=await api('/api/posts/'+id+'/publish','POST');notify('Publication terminée : '+d.status,(id.startsWith('APP-')||id.startsWith('EST-'))&&d.status!=='published'?'err':'ok');loadStats()}catch(e){notify(e.message,'err')}} 
 function resetCreate(){document.querySelectorAll('#plat-checklist input').forEach(i=>i.checked=false);document.getElementById('c-desc').value='';document.getElementById('c-theme').value='';document.getElementById('result-box').classList.remove('on');resetImgBlock('create');setDefaultDate()} 
 
 /* ──── QUEUE ──── */ 
@@ -1845,26 +1855,26 @@ async function loadPlatStatus(){
 } 
 
 /* ──── AUTOMATISATIONS ──── */ 
-function openAutoModal(data=null){buildSmallPlatformGrid('am-platforms');document.getElementById('am-id').value=data?.id||'';document.getElementById('am-name').value=data?.name||'';document.getElementById('am-desc').value=data?.description||'';document.getElementById('am-freq').value=data?.frequency||'daily';document.getElementById('am-hour').value=data?.hour||'09:00';document.getElementById('am-theme').value=data?.themes?.[0]||'';document.getElementById('am-tone').value=data?.tone||'balanced';document.getElementById('am-validate-email').checked=data?data.validateEmail!==false:true;document.getElementById('am-infinite').checked=data?data.infinite!==false:true;document.getElementById('am-enddate').value=data?.endDate||'';document.getElementById('am-maxruns').value=data?.maxRuns||'';(data?.platforms||[]).forEach(key=>{const i=document.getElementById('am-platforms-'+key);if(i)i.checked=true});setImgBlock('auto',data);document.getElementById('am-brand').value=data?.id?.startsWith('APP-')?'audiotel':'cvm';document.getElementById('am-brand').disabled=!!data?.id;updatePgiBrand('auto');document.getElementById('auto-modal').style.display='flex'} 
+function openAutoModal(data=null){buildSmallPlatformGrid('am-platforms');document.getElementById('am-id').value=data?.id||'';document.getElementById('am-name').value=data?.name||'';document.getElementById('am-desc').value=data?.description||'';document.getElementById('am-freq').value=data?.frequency||'daily';document.getElementById('am-hour').value=data?.hour||'09:00';document.getElementById('am-theme').value=data?.themes?.[0]||'';document.getElementById('am-tone').value=data?.tone||'balanced';document.getElementById('am-validate-email').checked=data?data.validateEmail!==false:true;document.getElementById('am-infinite').checked=data?data.infinite!==false:true;document.getElementById('am-enddate').value=data?.endDate||'';document.getElementById('am-maxruns').value=data?.maxRuns||'';(data?.platforms||[]).forEach(key=>{const i=document.getElementById('am-platforms-'+key);if(i)i.checked=true});setImgBlock('auto',data);document.getElementById('am-brand').value=data?.id?.startsWith('EST-')?'estate':data?.id?.startsWith('APP-')?'audiotel':'cvm';document.getElementById('am-estate-active').checked=!!data?.active;document.getElementById('am-brand').disabled=!!data?.id;updatePgiBrand('auto');document.getElementById('auto-modal').style.display='flex'} 
 function closeAutoModal(){document.getElementById('auto-modal').style.display='none'} 
 async function saveAutomation(){ 
   const id=document.getElementById('am-id').value; 
   const imgPayload=getImgPayload('auto'); 
-  const body={brand:document.getElementById('am-brand').value,name:document.getElementById('am-name').value.trim(),description:document.getElementById('am-desc').value.trim(),platforms:[...document.querySelectorAll('#am-platforms input:checked')].map(i=>i.value),frequency:document.getElementById('am-freq').value,hour:document.getElementById('am-hour').value,themes:document.getElementById('am-theme').value?[document.getElementById('am-theme').value]:[],tone:document.getElementById('am-tone').value,seoKeywords:SEO_KEYWORDS_VOYANCE,...imgPayload,validateEmail:document.getElementById('am-validate-email').checked,infinite:document.getElementById('am-infinite').checked,endDate:document.getElementById('am-enddate').value||null,maxRuns:parseInt(document.getElementById('am-maxruns').value)||null,active:true}; 
+  const body={brand:document.getElementById('am-brand').value,name:document.getElementById('am-name').value.trim(),description:document.getElementById('am-desc').value.trim(),platforms:[...document.querySelectorAll('#am-platforms input:checked')].map(i=>i.value),frequency:document.getElementById('am-freq').value,hour:document.getElementById('am-hour').value,themes:document.getElementById('am-theme').value?[document.getElementById('am-theme').value]:[],tone:document.getElementById('am-tone').value,seoKeywords:SEO_KEYWORDS_VOYANCE,...imgPayload,validateEmail:document.getElementById('am-validate-email').checked,infinite:document.getElementById('am-infinite').checked,endDate:document.getElementById('am-enddate').value||null,maxRuns:parseInt(document.getElementById('am-maxruns').value)||null,active:document.getElementById('am-brand').value==='estate'?document.getElementById('am-estate-active').checked:true}; 
   if(!body.name||!body.description||!body.platforms.length)return notify('Nom, description et plateforme obligatoires.','err'); 
   try{await api(id?'/api/automations/'+id:'/api/automations',id?'PUT':'POST',body);notify('Automatisation sauvegardée.','ok');closeAutoModal();loadAutomations()}catch(e){notify(e.message,'err')} 
 } 
 async function loadAutomations(){ 
   const el=document.getElementById('auto-list'); 
   try{ 
-    const data=await api('/api/automations');const rules=data.automations||[]; 
+    const data=await api('/api/automations');const rules=data.automations||[];const est=document.getElementById('estate-auto-status');if(est)est.textContent=data.estateIncluded===false?'Espace Estate momentanément indisponible.':rules.filter(pgiIsEstate).length+' automatisation(s) Estate. Les connexions sont vérifiées avant activation.'; 
     if(!rules.length){el.innerHTML='<div class="text-muted text-sm">Aucune automatisation créée.</div>';return} 
     el.innerHTML=rules.map(rule=>`<div class="${pgiBrandClass(rule)}" style="background:var(--bg2);border:1px solid ${rule.active?'rgba(0,191,255,.25)':'var(--border)'};border-radius:10px;padding:18px;margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div style="flex:1;min-width:220px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap"><div style="font-weight:700;font-size:14px">${pgiBrandLabel(rule)}${escapeHtml(rule.name)}</div><span class="badge ${rule.active?'b-green':'b-gray'}">${rule.active?'Active':'Inactive'}</span><span class="badge b-blue">${escapeHtml(rule.frequency)}</span><span class="badge ${rule.validateEmail!==false?'b-blue':'b-orange'}">${rule.validateEmail!==false?'Email validation':'Direct'}</span>${rule.useImage?'<span class="badge b-blue">🖼 Image</span>':''}</div><div class="text-sm text-muted">${escapeHtml((rule.description||'').slice(0,100))}</div><div class="text-sm text-muted mt8">Plateformes : ${(rule.platforms||[]).map(k=>PLATFORMS[k]?.icon||k).join(' ')} • Prochain : <span class="text-gold">${rule.nextRun?new Date(rule.nextRun).toLocaleString('fr-FR'):'—'}</span> • Dernier : ${rule.lastRun?new Date(rule.lastRun).toLocaleString('fr-FR'):'Jamais'}</div>${rule.lastError?`<div class="text-red text-sm mt8">Erreur : ${escapeHtml(rule.lastError)}</div>`:''}</div><div class="flex gap8 flex-wrap"><button class="btn ${rule.active?'btn-red':'btn-green'} btn-sm" onclick="toggleAuto('${rule.id}')">${rule.active?'Arrêter':'Reprendre'}</button><button class="btn btn-neon btn-sm" onclick="runAutoNow('${rule.id}')">Exécuter</button><button class="btn btn-ghost btn-sm" onclick="editAuto('${rule.id}')">Modifier</button><button class="btn btn-red btn-sm" onclick="deleteAuto('${rule.id}')">Supprimer</button></div></div></div>`).join(''); 
   }catch(e){el.innerHTML='<div class="text-red text-sm">'+escapeHtml(e.message)+'</div>'} 
 } 
 async function editAuto(id){try{const data=await api('/api/automations/'+id);openAutoModal(data.automation)}catch(e){notify(e.message,'err')}} 
 async function toggleAuto(id){try{const d=await api('/api/automations/'+id+'/toggle','POST');notify(d.active?'Activée.':'Arrêtée.','ok');loadAutomations()}catch(e){notify(e.message,'err')}} 
-async function runAutoNow(id){try{const d=await api('/api/automations/'+id+'/run','POST');if(id.startsWith('APP-')&&(d.emailError||d.publicationStatus==='partial'||d.skipped))notify(d.emailError|| (d.skipped?'Automatisation non exécutée.':'Publication partielle : consultez les résultats.'),'err');else notify(d.validateEmail?'Post généré et email envoyé.':'Post généré et publié directement.','ok');loadAutomations();loadStats()}catch(e){notify(e.message,'err')}} 
+async function runAutoNow(id){try{const d=await api('/api/automations/'+id+'/run','POST');if((id.startsWith('APP-')||id.startsWith('EST-'))&&(d.emailError||d.publicationStatus==='partial'||d.skipped))notify(d.emailError|| (d.skipped?'Automatisation non exécutée.':'Publication partielle : consultez les résultats.'),'err');else notify(d.validateEmail?'Post généré et email envoyé.':'Post généré et publié directement.','ok');loadAutomations();loadStats()}catch(e){notify(e.message,'err')}} 
 async function deleteAuto(id){if(!confirm('Supprimer cette automatisation ?'))return;try{await api('/api/automations/'+id,'DELETE');notify('Supprimée.','ok');loadAutomations()}catch(e){notify(e.message,'err')}} 
 async function runCronNow(){try{const d=await api('/api/cron/run','POST',null,{'X-Cron-Secret':ADMIN_TOKEN});notify('Vérification terminée : '+(d.processed||0)+' élément(s).','ok');loadAutomations();loadStats()}catch(e){notify(e.message,'err')}} 
 
@@ -1880,11 +1890,11 @@ async function saveScheduledPost(){
 async function loadMyPosts(){ 
   const el=document.getElementById('myposts-list'); 
   try{ 
-    const data=await api('/api/scheduled?limit=200');const items=data.scheduled||[];const rules=await api('/api/automations').catch(()=>({automations:[]}));const upcoming=(rules.automations||[]).filter(r=>pgiIsAudiotel(r)&&r.active&&r.nextRun).sort((a,b)=>a.nextRun-b.nextRun); 
+    const data=await api('/api/scheduled?limit=200');const items=data.scheduled||[];const rules=await api('/api/automations').catch(()=>({automations:[]}));const upcoming=(rules.automations||[]).filter(r=>(pgiIsAudiotel(r)||pgiIsEstate(r))&&r.active&&r.nextRun).sort((a,b)=>a.nextRun-b.nextRun); 
     const badge=document.getElementById('myposts-badge');badge.style.display=(items.length+upcoming.length)?'':'none';badge.textContent=items.length+upcoming.length; 
     if(!items.length&&!upcoming.length){el.innerHTML='<div class="text-muted text-sm">Aucun post programmé.</div>';return} 
     el.innerHTML=items.map(item=>`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><div style="font-weight:700">${escapeHtml(item.name||item.description)}</div><div class="text-sm text-muted">${escapeHtml((item.description||'').slice(0,90))}</div><div class="text-sm text-muted mt8">${(item.platforms||[]).map(k=>PLATFORMS[k]?.icon||k).join(' ')} • ${item.scheduledAt?new Date(item.scheduledAt).toLocaleString('fr-FR'):'À la demande'} • <span class="badge ${statusBadge(item.status)}">${statusLabel(item.status)}</span></div></div><div class="flex gap8 flex-wrap"><button class="btn btn-neon btn-sm" onclick="publishScheduled('${item.id}')">Exécuter</button><button class="btn btn-red btn-sm" onclick="deleteScheduled('${item.id}')">Supprimer</button></div></div></div>`).join(''); 
-    if(upcoming.length)el.insertAdjacentHTML('beforeend',upcoming.map(r=>`<div class="pgi-app-card" style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:10px">${pgiBrandLabel(r)}<div style="font-weight:700">${escapeHtml(r.name)}</div><div class="text-sm text-muted mt8">${(r.platforms||[]).map(k=>PLATFORMS[k]?.icon||k).join(' ')} • Prochaine automatisation : ${new Date(r.nextRun).toLocaleString('fr-FR')}</div></div>`).join(''));
+    if(upcoming.length)el.insertAdjacentHTML('beforeend',upcoming.map(r=>`<div class="${pgiBrandClass(r)}" style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:10px">${pgiBrandLabel(r)}<div style="font-weight:700">${escapeHtml(r.name)}</div><div class="text-sm text-muted mt8">${(r.platforms||[]).map(k=>PLATFORMS[k]?.icon||k).join(' ')} • Prochaine automatisation : ${new Date(r.nextRun).toLocaleString('fr-FR')}</div></div>`).join(''));
   }catch(e){el.innerHTML='<div class="text-red text-sm">'+escapeHtml(e.message)+'</div>'} 
 } 
 async function publishScheduled(id){try{await api('/api/scheduled/'+id+'/publish','POST');notify('Post envoyé en validation email.','ok');loadMyPosts();loadStats()}catch(e){notify(e.message,'err')}} 
@@ -1897,7 +1907,7 @@ async function loadEmailConfig(){try{const data=await api('/api/config/email');c
 async function saveEmailConfig(){try{await api('/api/config/email','PUT',{resendApiKey:document.getElementById('email-resend-key').value.trim()||'***',fromEmail:document.getElementById('email-from').value.trim()});notify('Configuration email sauvegardée.','ok')}catch(e){notify(e.message,'err')}} 
 
 /* ──── CALENDRIER ──── */ 
-function initCalendar(){const now=new Date();calYear=now.getFullYear();calMonth=now.getMonth();Promise.all([api('/api/combined/posts?limit=200'),api('/api/automations')]).then(([d,a])=>{calPosts=[...(d.posts||[]),...(a.automations||[]).filter(r=>pgiIsAudiotel(r)&&r.active&&r.nextRun>Date.now()).map(r=>({...r,description:r.name,scheduledAt:r.nextRun}))];renderCalendar()}).catch(()=>renderCalendar())} 
+function initCalendar(){const now=new Date();calYear=now.getFullYear();calMonth=now.getMonth();Promise.all([api('/api/combined/posts?limit=200'),api('/api/automations')]).then(([d,a])=>{calPosts=[...(d.posts||[]),...(a.automations||[]).filter(r=>(pgiIsAudiotel(r)||pgiIsEstate(r))&&r.active&&r.nextRun>Date.now()).map(r=>({...r,description:r.name,scheduledAt:r.nextRun}))];renderCalendar()}).catch(()=>renderCalendar())} 
 function calPrev(){calMonth--;if(calMonth<0){calMonth=11;calYear--}renderCalendar()} 
 function calNext(){calMonth++;if(calMonth>11){calMonth=0;calYear++}renderCalendar()} 
 function renderCalendar(){ 
@@ -1912,7 +1922,7 @@ function renderCalendar(){
   for(let day=1;day<=daysCount;day++){ 
     const isToday=day===today.getDate()&&calMonth===today.getMonth()&&calYear===today.getFullYear(); 
     const dayPosts=calPosts.filter(p=>{const d=new Date(p.scheduledAt||p.createdAt);return d.getFullYear()===calYear&&d.getMonth()===calMonth&&d.getDate()===day}); 
-    html+=`<div class="cal-day${isToday?' today':''}"><div class="cal-day-num">${day}</div>${dayPosts.slice(0,2).map(p=>`<div class="cal-event ${pgiBrandClass(p)}">${pgiIsAudiotel(p)?'APP · ':''}${PLATFORMS[p.platforms?.[0]]?.icon||''} ${(p.description||'').slice(0,14)}</div>`).join('')}${dayPosts.length>2?`<div style="font-size:9px;color:var(--text3)">+${dayPosts.length-2}</div>`:''}</div>`; 
+    html+=`<div class="cal-day${isToday?' today':''}"><div class="cal-day-num">${day}</div>${dayPosts.slice(0,2).map(p=>`<div class="cal-event ${pgiBrandClass(p)}">${pgiIsEstate(p)?'EST · ':pgiIsAudiotel(p)?'APP · ':''}${PLATFORMS[p.platforms?.[0]]?.icon||''} ${(p.description||'').slice(0,14)}</div>`).join('')}${dayPosts.length>2?`<div style="font-size:9px;color:var(--text3)">+${dayPosts.length-2}</div>`:''}</div>`; 
   } 
   document.getElementById('cal-grid').innerHTML=html; 
 } 
@@ -3265,16 +3275,17 @@ window.addEventListener('load', async function(){
 
 // Extension Audiotel : aucune modification des fonctions SMS.
 function pgiIsAudiotel(obj){return obj?.brand==='audiotel'||String(obj?.id||'').startsWith('APP-');}
-function pgiBrandClass(obj){return pgiIsAudiotel(obj)?'pgi-app-card':'';}
-function pgiBrandLabel(obj){return pgiIsAudiotel(obj)?'<span class="pgi-app-label">AUDIOTEL PREMIUM PRO</span>':'';}
+function pgiIsEstate(obj){return obj?.brand==='estate'||String(obj?.id||'').startsWith('EST-');}
+function pgiBrandClass(obj){return pgiIsEstate(obj)?'pgi-estate-card':pgiIsAudiotel(obj)?'pgi-app-card':'';}
+function pgiBrandLabel(obj){return pgiIsEstate(obj)?'<span class="pgi-estate-label">PGI ESTATE INTERNATIONAL</span>':pgiIsAudiotel(obj)?'<span class="pgi-app-label">AUDIOTEL PREMIUM PRO</span>':'';}
 function pgiSelectedBrand(ctx){return ctx==='auto'?(document.getElementById('am-brand')?.value||'cvm'):'cvm';}
 function updatePgiBrand(ctx){
- if(ctx!=='auto')return;const active=pgiSelectedBrand(ctx)==='audiotel';const id='am-platforms';
+ if(ctx!=='auto')return;const estate=pgiSelectedBrand(ctx)==='estate';const active=pgiSelectedBrand(ctx)==='audiotel';const isolated=active||estate;const id='am-platforms';document.getElementById('am-estate-draft').hidden=!estate;
  document.getElementById('am-audiotel-linkedin').hidden=!active;
- document.querySelectorAll('#'+id+' input[type=checkbox]').forEach(i=>{const incompatible=active&&!['linkedin','facebook','instagram','threads'].includes(i.value);if(incompatible)i.checked=false;i.disabled=incompatible;const box=i.closest('.plat-check');if(box)box.style.display=incompatible?'none':'';});
- const theme=document.getElementById(({create:'c-theme',auto:'am-theme'})[ctx]);if(theme){if(active)theme.value='';theme.disabled=active;}
- const img=document.getElementById('img-desc-'+ctx);if(img){if(!img.dataset.originalPlaceholder)img.dataset.originalPlaceholder=img.placeholder;img.placeholder=active?'Ex : infrastructure télécom, réseau professionnel, technologie B2B…':img.dataset.originalPlaceholder;}
- const panel=document.getElementById('img-panel-'+ctx);const columns=panel?.querySelector('.img-cols');if(columns?.children.length===2){columns.children[0].style.display=active?'none':'';columns.style.gridTemplateColumns=active?'1fr':'';}
+ document.querySelectorAll('#'+id+' input[type=checkbox]').forEach(i=>{const incompatible=estate?!['linkedin','facebook','threads'].includes(i.value):active&&!['linkedin','facebook','instagram','threads'].includes(i.value);if(incompatible)i.checked=false;i.disabled=incompatible;const box=i.closest('.plat-check');if(box)box.style.display=incompatible?'none':'';});
+ const theme=document.getElementById(({create:'c-theme',auto:'am-theme'})[ctx]);if(theme){if(isolated)theme.value='';theme.disabled=isolated;}
+ const img=document.getElementById('img-desc-'+ctx);if(img){if(!img.dataset.originalPlaceholder)img.dataset.originalPlaceholder=img.placeholder;img.placeholder=estate?'Ex : architecture, villa, appartement, vue urbaine…':active?'Ex : infrastructure télécom, réseau professionnel, technologie B2B…':img.dataset.originalPlaceholder;}
+ const panel=document.getElementById('img-panel-'+ctx);const columns=panel?.querySelector('.img-cols');if(columns?.children.length===2){columns.children[0].style.display=isolated?'none':'';columns.style.gridTemplateColumns=isolated?'1fr':'';}
 }
 async function loadAudiotelConnections(){
  const list=document.getElementById('conn-list');
@@ -3427,6 +3438,25 @@ async function connectAudiotelLinkedin(){
  try{const d=await api('/audiotel/api/linkedin/connect','POST');if(!d.url)throw new Error('URL OAuth absente');win.location.href=d.url;const timer=setInterval(()=>{if(win.closed){clearInterval(timer);loadAudiotelConnections();}},700);}catch(e){win.close();notify(e.message,'err');}
 }
 async function disconnectAudiotelLinkedin(){if(!confirm('Déconnecter LinkedIn uniquement ?'))return;try{const d=await api('/audiotel/api/linkedin/disconnect','POST');notify(d.manualTokenConfigured?'Jeton OAuth supprimé. Le secret manuel Cloudflare reste actif.':'LinkedIn Audiotel déconnecté.','ok');loadAudiotelConnections();}catch(e){notify(e.message,'err');}}
+
+function openEstateAuto(){openAutoModal();document.getElementById('am-brand').value='estate';updatePgiBrand('auto');}
+async function loadEstateConnections(){
+ const list=document.getElementById('conn-list');if(!list)return;
+ document.getElementById('pgi-estate-connections')?.remove();
+ const card=document.createElement('div');card.className='card pgi-estate-card';card.id='pgi-estate-connections';
+ card.innerHTML='<div class="card-title" style="color:#39ff14">PGI Estate International · Connexions</div><div class="text-sm text-muted">Uniquement les comptes officiels de la marque. Aucun compte Audiotel ou ClairVoyanceMedium réutilisé.</div><div id="estate-connect-status" class="mt8">Vérification…</div><button class="btn btn-ghost btn-sm mt8" type="button" onclick="loadEstateConnections()">Actualiser</button>';
+ list.prepend(card);
+ const status=card.querySelector('#estate-connect-status');
+ try{const d=await api('/estate/api/connections');status.innerHTML=['threads','facebook','linkedin'].map(p=>{
+ const x=d.platforms?.[p]||{},name=PLATFORMS[p]?.name||p;
+ const label=x.verified?'Identité vérifiée : '+(x.name||x.target):x.disconnected?'Déconnecté':x.configured?'Identité non confirmée':'À raccorder';
+ const official={threads:'https://www.threads.com/',facebook:'https://www.facebook.com/pages/create/',linkedin:'https://www.linkedin.com/company/setup/new/'}[p];
+ return '<div style="padding:10px 0;border-bottom:1px solid var(--border)"><strong style="color:#39ff14">'+escapeHtml(name)+'</strong> · <span class="'+(x.verified?'text-green':'text-muted')+'">'+escapeHtml(label)+'</span><div class="text-sm text-muted mt8">'+escapeHtml(x.message||'')+'</div><div class="flex gap8 flex-wrap mt8"><a class="btn btn-ghost btn-sm" href="'+official+'" target="_blank" rel="noopener noreferrer">Ouvrir '+escapeHtml(name)+'</a>'+(x.configured?'<button type="button" class="btn btn-sm '+(x.disconnected?'btn-neon':'btn-red')+'" data-estate-platform="'+p+'" data-estate-action="'+(x.disconnected?'reconnect':'disconnect')+'">'+(x.disconnected?'Reconnecter':'Déconnecter')+'</button>':'')+'</div></div>';
+ }).join('')+'<div class="text-sm text-muted mt8">Validation e-mail : '+(d.validationEmail?'configurée':'à configurer')+' · Image : '+(d.images?'configurée':'à configurer')+'. Les identifiants API sont conservés dans le serveur sécurisé, jamais dans cette page.</div>';
+ status.querySelectorAll('[data-estate-platform]').forEach(button=>button.onclick=async()=>{if(button.dataset.estateAction==='disconnect'&&!confirm('Déconnecter ce réseau Estate ?'))return;button.disabled=true;try{await api('/estate/api/connections/'+button.dataset.estatePlatform+'/'+button.dataset.estateAction,'POST');await loadEstateConnections();}catch(e){notify(e.message,'err');button.disabled=false;}});
+ }catch(e){status.textContent='Impossible de vérifier les connexions Estate : '+e.message;}
+}
+
 </script> 
 </body> 
 </html>
